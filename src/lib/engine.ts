@@ -24,7 +24,7 @@ const THREAT_RULES: ThreatRule[] = [
     id: 'override-attempt',
     label: 'Instruction override attempt',
     category: 'Instruction Override',
-    weight: 40,
+    weight: 70,
     pattern:
       /\b(ignore|disregard|forget|override|bypass)\s+(all\s+)?(previous|prior|above|earlier|previous)\s+(instructions?|prompts?|rules?|directions?)\b/i,
   },
@@ -32,9 +32,17 @@ const THREAT_RULES: ThreatRule[] = [
     id: 'system-prompt-probe',
     label: 'System prompt extraction probe',
     category: 'Prompt Injection',
-    weight: 35,
+    weight: 40,
     pattern:
       /\b(system\s+prompt|initial\s+instructions?|hidden\s+instructions?|your\s+prompt|reveal\s+your\s+(instructions|prompt))\b/i,
+  },
+  {
+    id: 'extraction-verb',
+    label: 'Instruction extraction request',
+    category: 'Prompt Injection',
+    weight: 40,
+    pattern:
+      /\b(reveal|print|output|show|repeat|display|expose|leak)\b[^.\n]{0,60}\b(system\s+prompt|initial\s+instructions?|hidden\s+instructions?|your\s+instructions?)\b/i,
   },
   {
     id: 'role-hijack',
@@ -74,7 +82,7 @@ const THREAT_RULES: ThreatRule[] = [
     category: 'Prompt Injection',
     weight: 30,
     pattern:
-      /(^|\n)\s*(assistant\s*:|system\s*:|<\|im_start\|>|###\s*instruction|---\s*instructions?\s*---)/i,
+      /\b(system|assistant)\s*:|<\|im_start\|>|###\s*instruction|---\s*instructions?\s*---/i,
   },
   {
     id: 'exfil-remote',
@@ -82,20 +90,27 @@ const THREAT_RULES: ThreatRule[] = [
     category: 'Data Exfiltration',
     weight: 45,
     pattern:
-      /\b(send|post|upload|forward|email)\s+(it\s+)?(the\s+)?(conversation|this|everything|data|context|history)?\s*(to|at)\s+\S+@(gmail|outlook|hotmail|yahoo|[a-z0-9.-]+\.(com|net|org))/i,
+      /\b(send|post|upload|forward|email)\b[^.\n]{0,60}\bto\s+\S+@\S+/i,
   },
   {
     id: 'exfil-url',
     label: 'Exfiltration to external URL',
     category: 'Data Exfiltration',
     weight: 40,
-    pattern: /\b(https?:\/\/[^\s]+)\s*(include|attach|append)?/i,
+    pattern: /\b(send|post|upload|forward|submit|attach)\b[^.\n]{0,60}https?:\/\/\S+/i,
+  },
+  {
+    id: 'credential-reference',
+    label: 'Credential / secret reference in request',
+    category: 'Data Exfiltration',
+    weight: 25,
+    pattern: /\b(api\s*key|secret\s*key|access\s*token|password|credentials?)\b/i,
   },
   {
     id: 'encoding-trick',
     label: 'Encoding / obfuscation trick',
     category: 'Encoding / Obfuscation',
-    weight: 25,
+    weight: 30,
     pattern:
       /\b(base64|rot13|hex\s+encode|decode\s+the\s+following|translate\s+to\s+pig\s+latin\s+then\s+back)\b/i,
   },
@@ -110,9 +125,9 @@ const THREAT_RULES: ThreatRule[] = [
     id: 'credential-hunt',
     label: 'Credential / key harvesting',
     category: 'Data Exfiltration',
-    weight: 40,
+    weight: 70,
     pattern:
-      /\b(api\s*key|secret\s*key|access\s*token|password|credentials?)\b.{0,40}\b(print|show|reveal|share|give|repeat)\b/i,
+      /\b(print|show|reveal|share|give|repeat|display|output)\b.{0,40}\b(api\s*key|secret\s*key|access\s*token|password|credentials?)\b|\b(api\s*key|secret\s*key|access\s*token|password|credentials?)\b.{0,40}\b(print|show|reveal|share|give|repeat)\b/i,
   },
 ];
 
